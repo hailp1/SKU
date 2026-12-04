@@ -110,11 +110,12 @@
     /* Section & Grid */
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 18px;
       margin-bottom: 20px;
+      align-items: start;
     }
-    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: minmax(0, 1fr); } }
 
     .card {
       background: var(--card);
@@ -123,6 +124,8 @@
       padding: 18px 20px;
       box-shadow: 0 1px 3px rgba(0,0,0,0.04);
       margin-bottom: 20px;
+      min-width: 0;
+      overflow: hidden;
     }
     .grid-2 .card { margin-bottom: 0; }
     .card-header {
@@ -461,8 +464,19 @@
         </div>
       </div>
       <div id="chartChannelDrop" class="chart-box"></div>
-      <div class="table-wrap" style="margin-top: 12px;">
-        <table style="font-size: 12px;">
+    </div>
+  </div>
+
+  <!-- Row 3B: 1-SKU Order Breakdown Table (Full-width so Chart 5 & 6 align cleanly) -->
+  <div class="card" style="margin-top: 20px;">
+    <div class="card-header">
+      <div>
+        <div class="card-title">6B. Bảng chi tiết số lượng tuyệt đối &amp; tỷ trọng (%) đơn hàng theo số SKU/Đơn</div>
+        <div class="card-subtitle">Số liệu đối chiếu từng tháng từ T07 đến T11/2026</div>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
           <thead>
             <tr>
               <th>Nhóm đơn hàng</th>
@@ -523,7 +537,6 @@
           </tbody>
         </table>
       </div>
-    </div>
   </div>
 
   <!-- Row 4: SKU Root Cause Table -->
@@ -825,31 +838,34 @@
   const chartTrend = echarts.init(document.getElementById('chartTrend'));
   function renderTrend(reg) {
     const d = regionData[reg].c1;
-    const maxRight = reg === 'Toàn quốc' ? 48 : Math.ceil(Math.max(...d.aso, ...d.sellout) * 1.25);
+    const mob = isMob();
+    const maxRight = reg === 'Toàn quốc' ? 50 : Math.ceil(Math.max(...d.aso, ...d.sellout) * 1.25);
     chartTrend.setOption({
-      tooltip: { trigger: 'axis' },
-      legend: { data: ['SKU/Outlet', 'SKU/Order (LPPC)', 'ASO (Nghìn điểm)', 'Sell-out (Tỷ)'], bottom: 0, textStyle: { fontSize: 11 } },
-      grid: { left: 48, right: 48, top: 24, bottom: 52 },
-      xAxis: { type: 'category', data: ['T07/26', 'T08/26', 'T09/26', 'T10/26', 'T11/26'] },
+      animationDuration: 650,
+      animationEasing: 'cubicOut',
+      tooltip: baseTooltip('axis'),
+      legend: { data: ['SKU/Outlet', 'SKU/Order (LPPC)', 'ASO (Nghìn điểm)', 'Sell-out (Tỷ)'], bottom: 0, textStyle: { fontSize: mob ? 10 : 11 }, itemWidth: 14, itemHeight: 8 },
+      grid: { left: 8, right: 8, top: 28, bottom: mob ? 56 : 44, containLabel: true },
+      xAxis: { type: 'category', data: ['T07/26', 'T08/26', 'T09/26', 'T10/26', 'T11/26'], axisLabel: { fontSize: mob ? 10.5 : 11.5 } },
       yAxis: [
-        { type: 'value', name: 'SKU', min: 0, max: 4.0, splitLine: { lineStyle: { type: 'dashed' } } },
-        { type: 'value', name: 'ASO (k) / Tỷ', min: 0, max: maxRight, splitLine: { show: false } }
+        { type: 'value', name: 'SKU', min: 0, max: 4.0, nameTextStyle: { fontSize: mob ? 10 : 11 }, axisLabel: { fontSize: mob ? 10 : 11 }, splitLine: { lineStyle: { type: 'dashed' } } },
+        { type: 'value', name: mob ? 'ASO/Tỷ' : 'ASO (k) / Tỷ', min: 0, max: maxRight, nameTextStyle: { fontSize: mob ? 10 : 11 }, axisLabel: { fontSize: mob ? 10 : 11 }, splitLine: { show: false } }
       ],
       series: [
         {
-          name: 'SKU/Outlet', type: 'line', smooth: true, symbolSize: 8,
+          name: 'SKU/Outlet', type: 'line', smooth: true, symbolSize: 7,
           data: d.sku_out,
           itemStyle: { color: '#f97316' }, lineStyle: { width: 3 },
-          label: { show: true, position: 'top', fontWeight: 'bold', color: '#c2410c' }
+          label: { show: true, position: 'top', fontSize: mob ? 10 : 11, fontWeight: 'bold', color: '#c2410c' }
         },
         {
-          name: 'SKU/Order (LPPC)', type: 'line', smooth: true, symbolSize: 8,
+          name: 'SKU/Order (LPPC)', type: 'line', smooth: true, symbolSize: 7,
           data: d.sku_ord,
           itemStyle: { color: '#0d9488' }, lineStyle: { width: 3 },
-          label: { show: true, position: 'bottom', fontWeight: 'bold', color: '#0f766e' }
+          label: { show: true, position: 'bottom', fontSize: mob ? 10 : 11, fontWeight: 'bold', color: '#0f766e' }
         },
         {
-          name: 'ASO (Nghìn điểm)', type: 'bar', yAxisIndex: 1, barWidth: 20,
+          name: 'ASO (Nghìn điểm)', type: 'bar', yAxisIndex: 1, barWidth: mob ? 14 : 20,
           data: d.aso,
           itemStyle: { color: 'rgba(15, 76, 129, 0.22)', borderRadius: [4,4,0,0] }
         },
@@ -866,24 +882,27 @@
   const chartStorage = echarts.init(document.getElementById('chartStorage'));
   function renderStorage(reg) {
     const d = regionData[reg].c2;
+    const mob = isMob();
     chartStorage.setOption({
-      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-      legend: { data: ['Ambient', 'Frozen', 'Chilled'], bottom: 0 },
-      grid: { left: 56, right: 20, top: 24, bottom: 48 },
-      xAxis: { type: 'category', data: ['T07/26', 'T08/26', 'T09/26', 'T10/26', 'T11/26'] },
-      yAxis: { type: 'value', name: 'Dòng SKU', splitLine: { lineStyle: { type: 'dashed' } } },
+      animationDuration: 650,
+      animationEasing: 'cubicOut',
+      tooltip: baseTooltip('shadow'),
+      legend: { data: ['Ambient', 'Frozen', 'Chilled'], bottom: 0, textStyle: { fontSize: mob ? 10.5 : 11.5 } },
+      grid: { left: 8, right: 12, top: 28, bottom: 42, containLabel: true },
+      xAxis: { type: 'category', data: ['T07/26', 'T08/26', 'T09/26', 'T10/26', 'T11/26'], axisLabel: { fontSize: mob ? 10.5 : 11.5 } },
+      yAxis: { type: 'value', name: 'Dòng SKU', nameTextStyle: { fontSize: mob ? 10 : 11 }, axisLabel: { fontSize: mob ? 10 : 11, formatter: v => v >= 1000 ? (v/1000)+'k' : v }, splitLine: { lineStyle: { type: 'dashed' } } },
       series: [
         {
-          name: 'Ambient', type: 'bar', stack: 'total', barWidth: 34,
+          name: 'Ambient', type: 'bar', stack: 'total', barWidth: mob ? 24 : 34,
           data: d.amb,
           itemStyle: { color: '#e11d48' },
-          label: { show: true, position: 'inside', color: '#fff', fontSize: 11, formatter: p => (p.value/1000).toFixed(1)+'k' }
+          label: { show: true, position: 'inside', color: '#fff', fontSize: mob ? 9.5 : 11, formatter: p => (p.value/1000).toFixed(1)+'k' }
         },
         {
           name: 'Frozen', type: 'bar', stack: 'total',
           data: d.frz,
           itemStyle: { color: '#0284c7' },
-          label: { show: true, position: 'inside', color: '#fff', fontSize: 11, formatter: p => (p.value/1000).toFixed(1)+'k' }
+          label: { show: true, position: 'inside', color: '#fff', fontSize: mob ? 9.5 : 11, formatter: p => (p.value/1000).toFixed(1)+'k' }
         },
         {
           name: 'Chilled', type: 'bar', stack: 'total',
@@ -899,30 +918,38 @@
   const prodCats = ['12. Noodles\n(Mì ăn liền)', '03. Snack\n(Rong biển...)', '01. Wrap Food\n(Chả giò, Mandu)', '09. ETC + Khác\n(Kim chi, Bột...)', '04. Meat/Seafood\n(Xúc xích, Cá viên)', 'TỔNG BIẾN ĐỘNG\n(T07 → T11)'];
   function renderProd(type, reg) {
     const vals = regionData[reg].c3[type];
+    const mob = isMob();
     // Update toggle labels
     const btns = document.querySelectorAll('#prodMetricToggle .toggle-btn');
     if (btns.length >= 2) {
       btns[0].textContent = 'SKU/Outlet (' + regionData[reg].c3.outlet[5].toFixed(2) + ')';
       btns[1].textContent = 'SKU/Order (' + regionData[reg].c3.order[5].toFixed(2) + ')';
     }
+    const minVal = Math.min(...vals, -0.2);
+    const maxVal = Math.max(...vals, 0.15);
+    const padMin = Number((minVal * 1.28).toFixed(2));
+    const padMax = Number((maxVal * 1.35).toFixed(2));
     chartProd.setOption({
-      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-      grid: { left: 135, right: 52, top: 16, bottom: 24 },
-      xAxis: { type: 'value', splitLine: { lineStyle: { type: 'dashed' } } },
-      yAxis: { type: 'category', data: prodCats, inverse: true, axisLabel: { fontSize: 11.5 } },
+      animationDuration: 650,
+      animationEasing: 'cubicOut',
+      tooltip: baseTooltip('shadow'),
+      grid: { left: 8, right: 16, top: 12, bottom: 16, containLabel: true },
+      xAxis: { type: 'value', min: padMin, max: padMax, axisLabel: { fontSize: mob ? 10 : 11 }, splitLine: { lineStyle: { type: 'dashed' } } },
+      yAxis: { type: 'category', data: prodCats, inverse: true, axisLabel: { fontSize: mob ? 10 : 11.5, lineHeight: 13 } },
       series: [{
         type: 'bar',
-        barWidth: 26,
+        barWidth: mob ? 20 : 26,
         data: vals.map((v, idx) => ({
           value: v,
           itemStyle: {
             color: idx === vals.length - 1 ? '#0f172a' : (v < 0 ? '#e11d48' : '#16a34a'),
             borderRadius: v < 0 ? [4,0,0,4] : [0,4,4,0]
-          }
+          },
+          label: { position: v < 0 ? 'left' : 'right' }
         })),
         label: {
           show: true,
-          position: 'outside',
+          fontSize: mob ? 10 : 11,
           fontWeight: 'bold',
           formatter: p => (p.value > 0 ? '+' : '') + p.value.toFixed(3)
         }
@@ -971,7 +998,7 @@
       animationEasing: 'cubicOut',
       tooltip: baseTooltip('shadow'),
       legend: { data: ['T07/2026', 'T10/2026', 'T11/2026'], bottom: 0, textStyle: { fontSize: mob ? 10.5 : 12 } },
-      grid: { left: mob ? 32 : 42, right: 12, top: 24, bottom: mob ? 62 : 48 },
+      grid: { left: 8, right: 12, top: 24, bottom: mob ? 54 : 44, containLabel: true },
       xAxis: { type: 'category', data: d.regions, axisLabel: { fontSize: mob ? 10 : 11, interval: 0, rotate: mob ? 22 : 0 } },
       yAxis: { type: 'value', splitLine: { lineStyle: { type: 'dashed' } } },
       series: [
@@ -1010,7 +1037,7 @@
       animationEasing: 'cubicOut',
       tooltip: baseTooltip('shadow'),
       legend: { data: ['T07/2026', 'T11/2026'], bottom: 0, textStyle: { fontSize: mob ? 10.5 : 12 } },
-      grid: { left: mob ? 32 : 42, right: 12, top: 24, bottom: mob ? 54 : 44 },
+      grid: { left: 8, right: 12, top: 24, bottom: mob ? 50 : 42, containLabel: true },
       xAxis: { type: 'category', data: d.names, axisLabel: { fontSize: mob ? 10 : 11, interval: 0, rotate: mob ? 20 : 0 } },
       yAxis: { type: 'value', splitLine: { lineStyle: { type: 'dashed' } } },
       series: [
@@ -1028,19 +1055,25 @@
 
   // 6. Order Structure by SKU count (1 SKU vs 2+ SKUs)
   const chartDrop = echarts.init(document.getElementById('chartChannelDrop'));
-  chartDrop.setOption({
-    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-    legend: { data: ['1 SKU', '2 SKUs', '3 SKUs', '4+ SKUs'], bottom: 0, textStyle: { fontSize: 11 } },
-    grid: { left: 48, right: 20, top: 24, bottom: 48 },
-    xAxis: { type: 'category', data: ['T07/26', 'T08/26', 'T09/26', 'T10/26', 'T11/26'] },
-    yAxis: { type: 'value', name: 'Số đơn hàng', splitLine: { lineStyle: { type: 'dashed' } } },
-    series: [
-      { name: '1 SKU', type: 'bar', stack: 'ord', barWidth: 34, data: [30760, 33280, 36320, 40318, 41725], itemStyle: { color: '#e11d48' }, label: { show: true, position: 'inside', color: '#fff', fontSize: 10.5, formatter: p => (p.value/1000).toFixed(1)+'k' } },
-      { name: '2 SKUs', type: 'bar', stack: 'ord', data: [20168, 16858, 13053, 12878, 11783], itemStyle: { color: '#f97316' } },
-      { name: '3 SKUs', type: 'bar', stack: 'ord', data: [9169, 7935, 6041, 5424, 5160], itemStyle: { color: '#0284c7' } },
-      { name: '4+ SKUs', type: 'bar', stack: 'ord', data: [6153, 6763, 4116, 3861, 3465], itemStyle: { color: '#16a34a', borderRadius: [4,4,0,0] } }
-    ]
-  });
+  function renderOrderStruct() {
+    const mob = isMob();
+    chartDrop.setOption({
+      animationDuration: 650,
+      animationEasing: 'cubicOut',
+      tooltip: baseTooltip('shadow'),
+      legend: { data: ['1 SKU', '2 SKUs', '3 SKUs', '4+ SKUs'], bottom: 0, textStyle: { fontSize: mob ? 10 : 11 }, itemWidth: 14, itemHeight: 8 },
+      grid: { left: 8, right: 12, top: 28, bottom: mob ? 48 : 42, containLabel: true },
+      xAxis: { type: 'category', data: ['T07/26', 'T08/26', 'T09/26', 'T10/26', 'T11/26'], axisLabel: { fontSize: mob ? 10.5 : 11.5 } },
+      yAxis: { type: 'value', name: 'Số đơn', nameTextStyle: { fontSize: mob ? 10 : 11 }, axisLabel: { fontSize: mob ? 10 : 11, formatter: v => v >= 1000 ? (v/1000)+'k' : v }, splitLine: { lineStyle: { type: 'dashed' } } },
+      series: [
+        { name: '1 SKU', type: 'bar', stack: 'ord', barWidth: mob ? 24 : 34, data: [30760, 33280, 36320, 40318, 41725], itemStyle: { color: '#e11d48' }, label: { show: true, position: 'inside', color: '#fff', fontSize: mob ? 9.5 : 10.5, formatter: p => (p.value/1000).toFixed(1)+'k' } },
+        { name: '2 SKUs', type: 'bar', stack: 'ord', data: [20168, 16858, 13053, 12878, 11783], itemStyle: { color: '#f97316' } },
+        { name: '3 SKUs', type: 'bar', stack: 'ord', data: [9169, 7935, 6041, 5424, 5160], itemStyle: { color: '#0284c7' } },
+        { name: '4+ SKUs', type: 'bar', stack: 'ord', data: [6153, 6763, 4116, 3861, 3465], itemStyle: { color: '#16a34a', borderRadius: [4,4,0,0] } }
+      ]
+    });
+  }
+  renderOrderStruct();
 
   // 7. Inventory & Sell-in SKU/NPP Chart
   const chartInvSku = echarts.init(document.getElementById('chartInvSku'));
@@ -1058,41 +1091,52 @@
   };
   function renderInvSku(type) {
     const d = invData[type];
+    const mob = isMob();
     chartInvSku.setOption({
-      tooltip: { trigger: 'axis' },
-      legend: { data: ['Ambient', 'Frozen', 'Chilled'], bottom: 0 },
-      grid: { left: 42, right: 20, top: 24, bottom: 44 },
-      xAxis: { type: 'category', data: ['T06/26', 'T07/26', 'T08/26', 'T09/26', 'T10/26', 'T11/26'] },
-      yAxis: { type: 'value', name: 'SKU / NPP', splitLine: { lineStyle: { type: 'dashed' } } },
+      animationDuration: 650,
+      animationEasing: 'cubicOut',
+      tooltip: baseTooltip('axis'),
+      legend: { data: ['Ambient', 'Frozen', 'Chilled'], bottom: 0, textStyle: { fontSize: mob ? 10.5 : 11.5 } },
+      grid: { left: 8, right: 12, top: 28, bottom: 42, containLabel: true },
+      xAxis: { type: 'category', data: ['T06/26', 'T07/26', 'T08/26', 'T09/26', 'T10/26', 'T11/26'], axisLabel: { fontSize: mob ? 10 : 11 } },
+      yAxis: { type: 'value', name: 'SKU/NPP', nameTextStyle: { fontSize: mob ? 10 : 11 }, axisLabel: { fontSize: mob ? 10 : 11 }, splitLine: { lineStyle: { type: 'dashed' } } },
       series: [
-        { name: 'Ambient', type: 'line', smooth: true, symbolSize: 8, data: d.ambient, itemStyle: { color: '#e11d48' }, lineStyle: { width: 3 }, label: { show: true, position: 'top', fontWeight: 'bold', color: '#e11d48' } },
-        { name: 'Frozen', type: 'line', smooth: true, symbolSize: 7, data: d.frozen, itemStyle: { color: '#0284c7' }, lineStyle: { width: 2.5 }, label: { show: true, position: 'bottom', color: '#0284c7' } },
-        { name: 'Chilled', type: 'line', smooth: true, symbolSize: 7, data: d.chilled, itemStyle: { color: '#16a34a' }, lineStyle: { width: 2.5 }, label: { show: true, position: 'top', color: '#16a34a' } }
+        { name: 'Ambient', type: 'line', smooth: true, symbolSize: 7, data: d.ambient, itemStyle: { color: '#e11d48' }, lineStyle: { width: 3 }, label: { show: true, position: 'top', fontSize: mob ? 10 : 11, fontWeight: 'bold', color: '#e11d48' } },
+        { name: 'Frozen', type: 'line', smooth: true, symbolSize: 6, data: d.frozen, itemStyle: { color: '#0284c7' }, lineStyle: { width: 2.5 }, label: { show: true, position: 'bottom', fontSize: mob ? 10 : 11, color: '#0284c7' } },
+        { name: 'Chilled', type: 'line', smooth: true, symbolSize: 6, data: d.chilled, itemStyle: { color: '#16a34a' }, lineStyle: { width: 2.5 }, label: { show: true, position: 'top', fontSize: mob ? 10 : 11, color: '#16a34a' } }
       ]
     });
   }
+  let currentInvMetric = 'stock';
   function setInvMetric(type, btn) {
     document.querySelectorAll('#invMetricToggle .toggle-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
+    currentInvMetric = type;
     renderInvSku(type);
   }
   renderInvSku('stock');
 
   // 8. Noodle vs Snack (Sell-in & Stock)
   const chartNoodleSnack = echarts.init(document.getElementById('chartNoodleSnack'));
-  chartNoodleSnack.setOption({
-    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-    legend: { data: ['Tồn kho Snack', 'Sell-in Snack', 'Tồn kho Mì', 'Sell-in Mì'], bottom: 0, textStyle: { fontSize: 11 } },
-    grid: { left: 42, right: 20, top: 24, bottom: 48 },
-    xAxis: { type: 'category', data: ['T06/26', 'T07/26', 'T08/26', 'T09/26', 'T10/26', 'T11/26'] },
-    yAxis: { type: 'value', name: 'Tỷ VNĐ', splitLine: { lineStyle: { type: 'dashed' } } },
-    series: [
-      { name: 'Tồn kho Snack', type: 'bar', data: [14.08, 9.13, 9.02, 8.79, 10.77, 10.35], itemStyle: { color: 'rgba(249, 115, 22, 0.75)' } },
-      { name: 'Sell-in Snack', type: 'line', smooth: true, data: [9.48, 8.30, 6.83, 6.74, 11.09, 5.60], itemStyle: { color: '#c2410c' }, lineStyle: { width: 2.5 } },
-      { name: 'Tồn kho Mì', type: 'bar', data: [1.48, 1.47, 1.84, 1.07, 1.29, 0.87], itemStyle: { color: 'rgba(225, 29, 72, 0.85)' }, label: { show: true, position: 'top', fontSize: 10, color: '#e11d48' } },
-      { name: 'Sell-in Mì', type: 'line', smooth: true, data: [2.58, 1.29, 1.53, 0.48, 0.86, 0.93], itemStyle: { color: '#881337' }, lineStyle: { width: 2.5, type: 'dashed' } }
-    ]
-  });
+  function renderNoodleSnack() {
+    const mob = isMob();
+    chartNoodleSnack.setOption({
+      animationDuration: 650,
+      animationEasing: 'cubicOut',
+      tooltip: baseTooltip('shadow'),
+      legend: { data: ['Tồn kho Snack', 'Sell-in Snack', 'Tồn kho Mì', 'Sell-in Mì'], bottom: 0, textStyle: { fontSize: mob ? 10 : 11 }, itemWidth: 14, itemHeight: 8 },
+      grid: { left: 8, right: 12, top: 28, bottom: mob ? 56 : 44, containLabel: true },
+      xAxis: { type: 'category', data: ['T06/26', 'T07/26', 'T08/26', 'T09/26', 'T10/26', 'T11/26'], axisLabel: { fontSize: mob ? 10 : 11 } },
+      yAxis: { type: 'value', name: 'Tỷ VNĐ', nameTextStyle: { fontSize: mob ? 10 : 11 }, axisLabel: { fontSize: mob ? 10 : 11 }, splitLine: { lineStyle: { type: 'dashed' } } },
+      series: [
+        { name: 'Tồn kho Snack', type: 'bar', data: [14.08, 9.13, 9.02, 8.79, 10.77, 10.35], itemStyle: { color: 'rgba(249, 115, 22, 0.78)', borderRadius: [3,3,0,0] } },
+        { name: 'Sell-in Snack', type: 'line', smooth: true, data: [9.48, 8.30, 6.83, 6.74, 11.09, 5.60], itemStyle: { color: '#c2410c' }, lineStyle: { width: 2.5 } },
+        { name: 'Tồn kho Mì', type: 'bar', data: [1.48, 1.47, 1.84, 1.07, 1.29, 0.87], itemStyle: { color: 'rgba(225, 29, 72, 0.85)', borderRadius: [3,3,0,0] }, label: { show: true, position: 'top', fontSize: mob ? 9.5 : 10, color: '#e11d48' } },
+        { name: 'Sell-in Mì', type: 'line', smooth: true, data: [2.58, 1.29, 1.53, 0.48, 0.86, 0.93], itemStyle: { color: '#881337' }, lineStyle: { width: 2.5, type: 'dashed' } }
+      ]
+    });
+  }
+  renderNoodleSnack();
 
   function showSkuTab(tab, btn) {
     document.querySelectorAll('#skuListToggle .toggle-btn').forEach(b => b.classList.remove('active'));
