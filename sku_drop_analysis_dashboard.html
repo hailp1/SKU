@@ -21,15 +21,21 @@
       --green-soft: #f0fdf4;
       --amber-soft: #fffbeb;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
       padding: 20px;
     }
     .container { max-width: 1360px; margin: 0 auto; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     /* Header */
     .header {
@@ -43,7 +49,8 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 16px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+      animation: fadeUp 0.4s ease-out;
     }
     .header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
     .header p { font-size: 13.5px; color: #cbd5e1; }
@@ -55,6 +62,7 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
+      backdrop-filter: blur(4px);
     }
 
     /* Executive Takeaway Banner */
@@ -64,10 +72,11 @@
       border-radius: 10px;
       padding: 16px 20px;
       margin-bottom: 20px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      animation: fadeUp 0.45s ease-out;
     }
-    .takeaway h2 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--accent); margin-bottom: 6px; }
-    .takeaway p { font-size: 14.5px; color: #334155; }
+    .takeaway h2 { font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--accent); margin-bottom: 6px; }
+    .takeaway p { font-size: 14px; color: #334155; }
     .takeaway strong { color: #0f172a; }
 
     /* KPI Grid */
@@ -82,7 +91,13 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 16px 18px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      animation: fadeUp 0.5s ease-out;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
     }
     .kpi-label { font-size: 12.5px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
     .kpi-main { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
@@ -213,6 +228,58 @@
       margin-top: 16px;
       padding-bottom: 12px;
     }
+
+    /* Mobile Enhancements */
+    .filter-bar {
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+      padding: 10px 14px !important;
+      margin-bottom: 16px !important;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+    .table-wrap { -webkit-overflow-scrolling: touch; }
+
+    @media (max-width: 640px) {
+      body { padding: 10px; }
+      .header { padding: 16px; border-radius: 12px; margin-bottom: 14px; gap: 10px; }
+      .header h1 { font-size: 17px; line-height: 1.3; }
+      .header p { font-size: 12px; }
+      .badge { font-size: 11px; padding: 4px 9px; }
+      .takeaway { padding: 14px; margin-bottom: 14px; }
+      .takeaway p { font-size: 13px; line-height: 1.55; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+      .kpi-card { padding: 12px; }
+      .kpi-card:last-child { grid-column: 1 / -1; }
+      .kpi-label { font-size: 11px; }
+      .kpi-val { font-size: 20px; }
+      .kpi-delta { font-size: 11px; padding: 2px 6px; }
+      .kpi-sub { font-size: 11px; }
+      .card { padding: 14px 12px; border-radius: 10px; margin-bottom: 14px; }
+      .card-title { font-size: 14px; line-height: 1.35; }
+      .card-subtitle { font-size: 11.5px; }
+      .grid-2 { gap: 14px; margin-bottom: 14px; }
+      .chart-box { height: 270px; }
+      .chart-box-tall { height: 300px; }
+      .filter-bar { top: 4px; padding: 8px 10px !important; }
+      #globalRegionFilter {
+        width: 100%;
+        flex-wrap: nowrap !important;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      #globalRegionFilter::-webkit-scrollbar { display: none; }
+      .toggle-btn { padding: 6px 10px; font-size: 11.5px; white-space: nowrap; }
+      th, td { padding: 7px 8px; font-size: 11.5px; }
+    }
   </style>
 </head>
 <body>
@@ -239,7 +306,7 @@
       <strong>(1) Gia tăng đơn hàng 1 sản phẩm:</strong> Số đơn chỉ mua 1 SKU tăng từ <strong>30,760 (46.4%) lên 41,725 đơn (67.2%)</strong>, trong khi đơn từ 2+ SKUs giảm -42.5%;
       <strong>(2) Rút mã KM/Bundle ở sản phẩm có 2–3 mã song song:</strong> Trong T07–T08, cùng 1 sản phẩm Mì (<em>*2*30</em>) và Rong biển Jaban (<em>*2*20</em>, <em>BUNDLE</em>) chạy đồng thời cả mã KM và mã thường, khi kết thúc CTKM số đầu mã bán ra trên mỗi điểm tự động thu hẹp;
       <strong>(3) Suy giảm độ phủ nhóm Rong biển lá 4g &amp; thu hẹp danh mục Sell-in Ambient:</strong> Nhóm Rong biển 4g (Truyền thống, Muối hồng, BBQ) giảm sau cao điểm T08, đồng thời số SKU Ambient nhập vào mỗi NPP giảm từ <strong>15.5 xuống 11.0 SKU/NPP</strong>;
-      <strong>(4) Mở rộng điểm bán mới không có tủ đông:</strong> 6,000 điểm bán mới/mua lại T11 chỉ đạt <strong>1.85 SKU/Outlet</strong> và nền khách hàng 2026 phụ thuộc nặng vào Ambient (tỷ trọng điểm bán có tủ đông Frozen giảm từ 49.4% năm 2025 xuống 25.9%).
+      <strong>(4) Mở rộng điểm bán mới và dịch chuyển cơ cấu nhóm hàng:</strong> 6,000 điểm bán mới/quay lại T11 chỉ đạt bình quân <strong>1.85 SKU/Outlet</strong> (so với 2.35 của nhóm khách hiện hữu). Đồng thời, số điểm mua Frozen gần như giữ nguyên (9,552 ở T11/2025 vs 9,913 ở T11/2026) trong khi tổng ASO tăng gần gấp đôi, làm tỷ trọng điểm bán mua Frozen giảm từ <strong>49.4% xuống 25.9%</strong> và phần lớn tệp mở rộng tập trung ở nhóm Ambient.
     </p>
   </div>
 
@@ -288,11 +355,11 @@
   </div>
 
   <!-- Region Filter Bar for Charts 1, 2, 3 -->
-  <div class="card" style="padding: 12px 18px; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
-    <div style="font-size: 13.5px; font-weight: 700; color: var(--primary);">
-      Bộ lọc Vùng (Áp dụng cho Biểu đồ 1, 2, 3):
+  <div class="card filter-bar">
+    <div style="font-size: 13px; font-weight: 700; color: var(--primary);">
+      Bộ lọc Vùng (Biểu đồ 1, 2, 3):
     </div>
-    <div class="toggle-group" id="globalRegionFilter" style="flex-wrap: wrap;">
+    <div class="toggle-group" id="globalRegionFilter">
       <button class="toggle-btn active" onclick="setGlobalRegion('Toàn quốc', this)">Toàn quốc</button>
       <button class="toggle-btn" onclick="setGlobalRegion('Hà Nội', this)">Hà Nội</button>
       <button class="toggle-btn" onclick="setGlobalRegion('Hải Phòng', this)">Hải Phòng</button>
@@ -379,8 +446,8 @@
     <div class="card">
       <div class="card-header">
         <div>
-          <div class="card-title">6. Cơ cấu đơn hàng theo số lượng SKU/Đơn (Tăng mạnh đơn 1-SKU)</div>
-          <div class="card-subtitle">Đơn 1 SKU tăng từ 30,760 (46.4%) lên 41,725 đơn (67.2%), kéo giảm trung bình</div>
+          <div class="card-title">6. Cơ cấu đơn hàng theo số lượng SKU/Đơn (Gia tăng đơn 1-SKU)</div>
+          <div class="card-subtitle">Đơn 1 SKU tăng từ 30,760 (46.4%) lên 41,725 đơn (67.2%), kéo giảm mức bình quân</div>
         </div>
       </div>
       <div id="chartChannelDrop" class="chart-box"></div>
@@ -453,10 +520,10 @@
   <div class="card" style="margin-top: 20px;">
     <div class="card-header">
       <div>
-        <div class="card-title">7. Bằng chứng gốc rễ từ tồn kho &amp; Sell-in: Loạt SKU "Mua 2 tính 1" ngừng cung ứng</div>
-        <div class="card-subtitle">11 mã khuyến mãi bị rút/ngừng Sell-in làm mất hàng chục nghìn điểm phủ từ T09 đến T11/2026</div>
+        <div class="card-title">7. Danh sách các SKU khuyến mãi "Mua 2 tính 1" giảm độ phủ (theo Sell-in &amp; Tồn kho)</div>
+        <div class="card-subtitle">11 mã khuyến mãi ngừng/giảm Sell-in làm giảm số điểm phủ từ T09 đến T11/2026</div>
       </div>
-      <span class="pill pill-amber">Khách hàng mới T11 (6,000 điểm) chỉ mua 1.85 SKU/Outlet (pha loãng thêm)</span>
+      <span class="pill pill-amber">Khách hàng mới/quay lại T11 (6,000 điểm): 1.85 SKU/Outlet</span>
     </div>
     <div class="table-wrap">
       <table>
@@ -693,6 +760,16 @@
 </div>
 
 <script>
+  const isMob = () => window.innerWidth <= 640;
+  const baseTooltip = (axisType) => ({
+    trigger: 'axis',
+    confine: true,
+    backgroundColor: 'rgba(15, 23, 42, 0.94)',
+    borderColor: 'rgba(255,255,255,0.12)',
+    textStyle: { color: '#f8fafc', fontSize: isMob() ? 11.5 : 12.5 },
+    ...(axisType ? { axisPointer: { type: axisType } } : {})
+  });
+
   const regionData = {
     "Toàn quốc": {
       c1: { sku_out: [3.10, 2.99, 2.47, 2.40, 2.27], sku_ord: [1.96, 1.94, 1.71, 1.64, 1.60], aso: [36.86, 37.15, 36.15, 37.50, 38.31], sellout: [42.76, 42.52, 42.10, 43.00, 43.58] },
@@ -878,16 +955,19 @@
   };
   function renderRegion(type) {
     const d = regData[type];
+    const mob = isMob();
     chartRegion.setOption({
-      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-      legend: { data: ['T07/2026 (Đỉnh)', 'T10/2026', 'T11/2026'], bottom: 0 },
-      grid: { left: 42, right: 16, top: 24, bottom: 48 },
-      xAxis: { type: 'category', data: d.regions, axisLabel: { fontSize: 11, interval: 0 } },
+      animationDuration: 650,
+      animationEasing: 'cubicOut',
+      tooltip: baseTooltip('shadow'),
+      legend: { data: ['T07/2026', 'T10/2026', 'T11/2026'], bottom: 0, textStyle: { fontSize: mob ? 10.5 : 12 } },
+      grid: { left: mob ? 32 : 42, right: 12, top: 24, bottom: mob ? 62 : 48 },
+      xAxis: { type: 'category', data: d.regions, axisLabel: { fontSize: mob ? 10 : 11, interval: 0, rotate: mob ? 22 : 0 } },
       yAxis: { type: 'value', splitLine: { lineStyle: { type: 'dashed' } } },
       series: [
-        { name: 'T07/2026 (Đỉnh)', type: 'bar', data: d.t07, itemStyle: { color: '#94a3b8' }, label: { show: true, position: 'top', fontSize: 10.5 } },
-        { name: 'T10/2026', type: 'bar', data: d.t10, itemStyle: { color: '#f97316' }, label: { show: true, position: 'top', fontSize: 10.5 } },
-        { name: 'T11/2026', type: 'bar', data: d.t11, itemStyle: { color: '#e11d48' }, label: { show: true, position: 'top', fontSize: 10.5, fontWeight: 'bold' } }
+        { name: 'T07/2026', type: 'bar', data: d.t07, itemStyle: { color: '#94a3b8', borderRadius: [3,3,0,0] }, label: { show: !mob, position: 'top', fontSize: 10.5 } },
+        { name: 'T10/2026', type: 'bar', data: d.t10, itemStyle: { color: '#f97316', borderRadius: [3,3,0,0] }, label: { show: !mob, position: 'top', fontSize: 10.5 } },
+        { name: 'T11/2026', type: 'bar', data: d.t11, itemStyle: { color: '#e11d48', borderRadius: [3,3,0,0] }, label: { show: true, position: 'top', fontSize: mob ? 9.5 : 10.5, fontWeight: 'bold' } }
       ]
     });
   }
@@ -914,15 +994,18 @@
   };
   function renderChannel(type) {
     const d = chanData[type];
+    const mob = isMob();
     chartChannel.setOption({
-      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-      legend: { data: ['T07/2026', 'T11/2026'], bottom: 0 },
-      grid: { left: 42, right: 16, top: 24, bottom: 44 },
-      xAxis: { type: 'category', data: d.names },
+      animationDuration: 650,
+      animationEasing: 'cubicOut',
+      tooltip: baseTooltip('shadow'),
+      legend: { data: ['T07/2026', 'T11/2026'], bottom: 0, textStyle: { fontSize: mob ? 10.5 : 12 } },
+      grid: { left: mob ? 32 : 42, right: 12, top: 24, bottom: mob ? 54 : 44 },
+      xAxis: { type: 'category', data: d.names, axisLabel: { fontSize: mob ? 10 : 11, interval: 0, rotate: mob ? 20 : 0 } },
       yAxis: { type: 'value', splitLine: { lineStyle: { type: 'dashed' } } },
       series: [
-        { name: 'T07/2026', type: 'bar', data: d.t07, itemStyle: { color: '#64748b' }, label: { show: true, position: 'top', fontSize: 10.5 } },
-        { name: 'T11/2026', type: 'bar', data: d.t11, itemStyle: { color: '#0f4c81' }, label: { show: true, position: 'top', fontSize: 10.5, fontWeight: 'bold' } }
+        { name: 'T07/2026', type: 'bar', data: d.t07, itemStyle: { color: '#64748b', borderRadius: [3,3,0,0] }, label: { show: true, position: 'top', fontSize: mob ? 9.5 : 10.5 } },
+        { name: 'T11/2026', type: 'bar', data: d.t11, itemStyle: { color: '#0f4c81', borderRadius: [3,3,0,0] }, label: { show: true, position: 'top', fontSize: mob ? 9.5 : 10.5, fontWeight: 'bold' } }
       ]
     });
   }
