@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phân Tích Suy Giảm SKU/Order & SKU/Outlet (T07 - T11/2026) | CJ Foods GT</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f4c81;
+      --accent: #e11d48;
+      --orange: #f97316;
+      --teal: #0d9488;
+      --green: #16a34a;
+      --red-soft: #fff1f2;
+      --green-soft: #f0fdf4;
+      --amber-soft: #fffbeb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px;
+    }
+    .container { max-width: 1360px; margin: 0 auto; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      color: #fff;
+      padding: 24px 28px;
+      border-radius: 14px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+      animation: fadeUp 0.4s ease-out;
+    }
+    .header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+    .header p { font-size: 13.5px; color: #cbd5e1; }
+    .badge-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      backdrop-filter: blur(4px);
+    }
+
+    /* Executive Takeaway Banner */
+    .takeaway {
+      background: #fff;
+      border-left: 5px solid var(--accent);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+      animation: fadeUp 0.45s ease-out;
+    }
+    .takeaway h2 { font-size: 13.5px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--accent); margin-bottom: 6px; }
+    .takeaway p { font-size: 14px; color: #334155; }
+    .takeaway strong { color: #0f172a; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      animation: fadeUp 0.5s ease-out;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    }
+    .kpi-label { font-size: 12.5px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+    .kpi-main { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+    .kpi-val { font-size: 26px; font-weight: 800; color: #0f172a; }
+    .kpi-delta { font-size: 12.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .delta-down { background: var(--red-soft); color: var(--accent); }
+    .delta-up { background: var(--green-soft); color: var(--green); }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+
+    /* Section & Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+      margin-bottom: 20px;
+    }
+    .grid-2 .card { margin-bottom: 0; }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-title { font-size: 15.5px; font-weight: 700; color: #0f172a; }
+    .card-subtitle { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+    /* Toggle Buttons */
+    .toggle-group {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 2px;
+    }
+    .toggle-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .toggle-btn.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    .chart-box { width: 100%; height: 320px; }
+    .chart-box-tall { width: 100%; height: 350px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:hover td { background: #f8fafc; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pill-red { background: var(--red-soft); color: var(--accent); }
+    .pill-amber { background: var(--amber-soft); color: #b45309; }
+    .pill-green { background: var(--green-soft); color: var(--green); }
+    .bar-bg {
+      width: 100px;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      display: inline-block;
+      vertical-align: middle;
+      overflow: hidden;
+      margin-right: 6px;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; }
+
+    /* Action Cards */
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .action-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .action-item h4 { font-size: 13.5px; color: var(--primary); margin-bottom: 6px; }
+    .action-item p { font-size: 13px; color: #334155; }
+
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 16px;
+      padding-bottom: 12px;
+    }
+
+    /* Mobile Enhancements */
+    .filter-bar {
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+      padding: 10px 14px !important;
+      margin-bottom: 16px !important;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    }
+    .table-wrap { -webkit-overflow-scrolling: touch; }
+
+    @media (max-width: 640px) {
+      body { padding: 10px; }
+      .header { padding: 16px; border-radius: 12px; margin-bottom: 14px; gap: 10px; }
+      .header h1 { font-size: 17px; line-height: 1.3; }
+      .header p { font-size: 12px; }
+      .badge { font-size: 11px; padding: 4px 9px; }
+      .takeaway { padding: 14px; margin-bottom: 14px; }
+      .takeaway p { font-size: 13px; line-height: 1.55; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+      .kpi-card { padding: 12px; }
+      .kpi-card:last-child { grid-column: 1 / -1; }
+      .kpi-label { font-size: 11px; }
+      .kpi-val { font-size: 20px; }
+      .kpi-delta { font-size: 11px; padding: 2px 6px; }
+      .kpi-sub { font-size: 11px; }
+      .card { padding: 14px 12px; border-radius: 10px; margin-bottom: 14px; }
+      .card-title { font-size: 14px; line-height: 1.35; }
+      .card-subtitle { font-size: 11.5px; }
+      .grid-2 { gap: 14px; margin-bottom: 14px; }
+      .chart-box { height: 270px; }
+      .chart-box-tall { height: 300px; }
+      .filter-bar { top: 4px; padding: 8px 10px !important; }
+      #globalRegionFilter {
+        width: 100%;
+        flex-wrap: nowrap !important;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      #globalRegionFilter::-webkit-scrollbar { display: none; }
+      .toggle-btn { padding: 6px 10px; font-size: 11.5px; white-space: nowrap; }
+      th, td { padding: 7px 8px; font-size: 11.5px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div>
+      <h1>PHÂN TÍCH SUY GIẢM SKU/ORDER & SKU/OUTLET (T07 – T11/2026)</h1>
+      <p>Kênh GT Toàn Quốc | Nguồn: <code>Sales_Database.db</code> (<code>agg_sellout_clean</code>, <code>fact_sellin</code>, <code>fact_stock</code>) — Cập nhật 04/12/2026</p>
+    </div>
+    <div class="badge-group">
+      <span class="badge">SKU/Outlet: 3.10 &rarr; 2.27 (-26.8%)</span>
+      <span class="badge">SKU/Order: 1.96 &rarr; 1.60 (-18.4%)</span>
+      <span class="badge">ASO: 36,863 &rarr; 38,311 (+3.9%)</span>
+    </div>
+  </div>
+
+  <!-- Executive Takeaway -->
+  <div class="takeaway">
+    <h2>Tổng kết các nguyên nhân chính (Executive Summary)</h2>
+    <p>
+      Giai đoạn T09–T11/2026, số điểm bán có mua (ASO) đạt <strong>38,311 điểm (+3.9% so với T07)</strong> và doanh số Sell-out duy trì ở mức <strong>43.58 tỷ (+1.9%)</strong>, nhưng <strong>SKU/Order giảm từ 1.96 xuống 1.60</strong> và <strong>SKU/Outlet giảm từ 3.10 xuống 2.27</strong> do 4 nguyên nhân chính:
+      <strong>(1) Gia tăng đơn hàng 1 sản phẩm:</strong> Số đơn chỉ mua 1 SKU tăng từ <strong>30,760 (46.4%) lên 41,725 đơn (67.2%)</strong>, trong khi đơn từ 2+ SKUs giảm -42.5%;
+      <strong>(2) Rút mã KM/Bundle ở sản phẩm có 2–3 mã song song:</strong> Trong T07–T08, cùng 1 sản phẩm Mì (<em>*2*30</em>) và Rong biển Jaban (<em>*2*20</em>, <em>BUNDLE</em>) chạy đồng thời cả mã KM và mã thường, khi kết thúc CTKM số đầu mã bán ra trên mỗi điểm tự động thu hẹp;
+      <strong>(3) Suy giảm độ phủ nhóm Rong biển lá 4g &amp; thu hẹp danh mục Sell-in Ambient:</strong> Nhóm Rong biển 4g (Truyền thống, Muối hồng, BBQ) giảm sau cao điểm T08, đồng thời số SKU Ambient nhập vào mỗi NPP giảm từ <strong>15.5 xuống 11.0 SKU/NPP</strong>;
+      <strong>(4) Mở rộng điểm bán mới và dịch chuyển cơ cấu nhóm hàng:</strong> 6,000 điểm bán mới/quay lại T11 chỉ đạt bình quân <strong>1.85 SKU/Outlet</strong> (so với 2.35 của nhóm khách hiện hữu). Đồng thời, số điểm mua Frozen gần như giữ nguyên (9,552 ở T11/2025 vs 9,913 ở T11/2026) trong khi tổng ASO tăng gần gấp đôi, làm tỷ trọng điểm bán mua Frozen giảm từ <strong>49.4% xuống 25.9%</strong> và phần lớn tệp mở rộng tập trung ở nhóm Ambient.
+    </p>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">SKU / CỬA HÀNG (SKU/Outlet)</div>
+      <div class="kpi-main">
+        <span class="kpi-val">2.27</span>
+        <span class="kpi-delta delta-down">-0.83 (-26.8%)</span>
+      </div>
+      <div class="kpi-sub">T07: <strong>3.10</strong> &rarr; T09: 2.47 &rarr; T10: <strong>2.40</strong> &rarr; T11: <strong>2.27</strong></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">SKU / ĐƠN HÀNG (LPPC)</div>
+      <div class="kpi-main">
+        <span class="kpi-val">1.60</span>
+        <span class="kpi-delta delta-down">-0.36 (-18.4%)</span>
+      </div>
+      <div class="kpi-sub">T07: <strong>1.96</strong> &rarr; T09: 1.71 &rarr; T10: <strong>1.64</strong> &rarr; T11: <strong>1.60</strong></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">TỔNG DÒNG SKU TRÊN ĐƠN (Order Lines)</div>
+      <div class="kpi-main">
+        <span class="kpi-val">99,203</span>
+        <span class="kpi-delta delta-down">-30,560 (-23.6%)</span>
+      </div>
+      <div class="kpi-sub">T07: <strong>129,763</strong> &rarr; T10: 102,175 &rarr; T11: <strong>99,203</strong></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">ĐIỂM BÁN CÓ MUA (ASO)</div>
+      <div class="kpi-main">
+        <span class="kpi-val">38,311</span>
+        <span class="kpi-delta delta-up">+1,448 (+3.9%)</span>
+      </div>
+      <div class="kpi-sub">T07: 36,863 &rarr; T10: 37,500 &rarr; T11: <strong>38,311</strong></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">DOANH SỐ SELL-OUT GT</div>
+      <div class="kpi-main">
+        <span class="kpi-val">43.58 tỷ</span>
+        <span class="kpi-delta delta-up">+0.82 tỷ (+1.9%)</span>
+      </div>
+      <div class="kpi-sub">T07: 42.76 tỷ &rarr; T10: 43.00 tỷ &rarr; T11: <strong>43.58 tỷ</strong></div>
+    </div>
+  </div>
+
+  <!-- Region Filter Bar for Charts 1, 2, 3 -->
+  <div class="card filter-bar">
+    <div style="font-size: 13px; font-weight: 700; color: var(--primary);">
+      Bộ lọc Vùng (Biểu đồ 1, 2, 3):
+    </div>
+    <div class="toggle-group" id="globalRegionFilter">
+      <button class="toggle-btn active" onclick="setGlobalRegion('Toàn quốc', this)">Toàn quốc</button>
+      <button class="toggle-btn" onclick="setGlobalRegion('Hà Nội', this)">Hà Nội</button>
+      <button class="toggle-btn" onclick="setGlobalRegion('Hải Phòng', this)">Hải Phòng</button>
+      <button class="toggle-btn" onclick="setGlobalRegion('Đà Nẵng', this)">Đà Nẵng</button>
+      <button class="toggle-btn" onclick="setGlobalRegion('HCM', this)">HCM</button>
+      <button class="toggle-btn" onclick="setGlobalRegion('Cần Thơ', this)">Cần Thơ</button>
+      <button class="toggle-btn" onclick="setGlobalRegion('Nha Trang', this)">Nha Trang</button>
+    </div>
+  </div>
+
+  <!-- Row 1: Trend & Storage Lines -->
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">1. Diễn biến chỉ số chính: ASO &amp; Sell-out ổn định, SKU/Đơn &amp; SKU/Outlet giảm</div>
+          <div class="card-subtitle">So sánh theo tháng từ T07/2026 đến T11/2026</div>
+        </div>
+      </div>
+      <div id="chartTrend" class="chart-box"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">2. Số dòng SKU bán ra theo nhóm bảo quản (Storage)</div>
+          <div class="card-subtitle">Nhóm Ambient giảm -36,083 dòng (-36.3%), trong khi Frozen &amp; Chilled đều tăng</div>
+        </div>
+      </div>
+      <div id="chartStorage" class="chart-box"></div>
+    </div>
+  </div>
+
+  <!-- Row 2: Product Contribution & Regional Drop -->
+  <div class="grid-2" style="margin-top: 20px;">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">3. Đóng góp của từng nhóm hàng vào mức giảm chung (T07 &rarr; T11/2026)</div>
+          <div class="card-subtitle">Mức tác động của từng nhóm hàng lên SKU/Outlet và SKU/Order toàn quốc</div>
+        </div>
+        <div class="toggle-group" id="prodMetricToggle">
+          <button class="toggle-btn active" onclick="setProdMetric('outlet', this)">SKU/Outlet (-0.83)</button>
+          <button class="toggle-btn" onclick="setProdMetric('order', this)">SKU/Order (-0.36)</button>
+        </div>
+      </div>
+      <div id="chartProdContrib" class="chart-box-tall"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">4. Diễn biến SKU/Outlet &amp; SKU/Order theo 6 Vùng (T07 &rarr; T11/2026)</div>
+          <div class="card-subtitle">Cả 6 vùng đều có xu hướng giảm tương đồng từ T09 đến T11/2026</div>
+        </div>
+        <div class="toggle-group" id="regionMetricToggle">
+          <button class="toggle-btn active" onclick="setRegionMetric('outlet', this)">SKU/Outlet</button>
+          <button class="toggle-btn" onclick="setRegionMetric('order', this)">SKU/Order</button>
+        </div>
+      </div>
+      <div id="chartRegion" class="chart-box-tall"></div>
+      <div style="margin-top:10px; padding:10px 12px; background:#f8fafc; border-radius:8px; border:1px solid #e2e8f0; font-size:12.5px; color:#334155;">
+        <strong>Đánh giá yếu tố Vùng/Miền:</strong> Yếu tố vùng miền <strong>không phải nguyên nhân khởi phát</strong>, do tỷ trọng ASO Bắc/Nam gần như giữ nguyên (Bắc: 52.6%&rarr;53.3%; Nam: 47.4%&rarr;46.7%) và cả 6/6 vùng đều giảm đồng thời. Xét về quy mô đóng góp vào tổng số dòng SKU giảm toàn quốc: <strong>Nha Trang (27.3%)</strong> và <strong>Hải Phòng (19.2%)</strong> chiếm tỷ trọng lớn nhất; <strong>HCM (14.6%)</strong> ghi nhận mức giảm SKU/Order (-0.40) kèm giảm nhẹ ASO (-5.4%); <strong>Cần Thơ (11.0%)</strong> ít biến động nhất (-0.57).
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 3: Channel Breakdown & 1-SKU Order Analysis -->
+  <div class="grid-2" style="margin-top: 20px;">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">5. Chỉ số SKU/Outlet &amp; SKU/Order theo Kênh khách hàng</div>
+          <div class="card-subtitle">Bộ ba THTT (76.8%), CHTC (13.0%), THC (7.4%) chiếm 97.2% lượng dòng SKU giảm</div>
+        </div>
+        <div class="toggle-group" id="channelMetricToggle">
+          <button class="toggle-btn active" onclick="setChannelMetric('outlet', this)">SKU/Outlet</button>
+          <button class="toggle-btn" onclick="setChannelMetric('order', this)">SKU/Order</button>
+        </div>
+      </div>
+      <div id="chartChannel" class="chart-box"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">6. Cơ cấu đơn hàng theo số lượng SKU/Đơn (Gia tăng đơn 1-SKU)</div>
+          <div class="card-subtitle">Đơn 1 SKU tăng từ 30,760 (46.4%) lên 41,725 đơn (67.2%), kéo giảm mức bình quân</div>
+        </div>
+      </div>
+      <div id="chartChannelDrop" class="chart-box"></div>
+      <div class="table-wrap" style="margin-top: 12px;">
+        <table style="font-size: 12px;">
+          <thead>
+            <tr>
+              <th>Nhóm đơn hàng</th>
+              <th class="num">T07/26</th>
+              <th class="num">T08/26</th>
+              <th class="num">T09/26</th>
+              <th class="num">T10/26</th>
+              <th class="num">T11/26</th>
+              <th class="num">T11 vs T07</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1 SKU</strong></td>
+              <td class="num">30,760 <span style="color:#64748b;">(46.4%)</span></td>
+              <td class="num">33,280 <span style="color:#64748b;">(51.3%)</span></td>
+              <td class="num">36,320 <span style="color:#64748b;">(61.0%)</span></td>
+              <td class="num">40,318 <span style="color:#64748b;">(64.5%)</span></td>
+              <td class="num"><strong>41,725 (67.2%)</strong></td>
+              <td class="num"><span class="pill pill-red">+10,965 (+35.6%)</span></td>
+            </tr>
+            <tr>
+              <td>2 SKUs</td>
+              <td class="num">20,168 <span style="color:#64748b;">(30.4%)</span></td>
+              <td class="num">16,858 <span style="color:#64748b;">(26.0%)</span></td>
+              <td class="num">13,053 <span style="color:#64748b;">(21.9%)</span></td>
+              <td class="num">12,878 <span style="color:#64748b;">(20.6%)</span></td>
+              <td class="num">11,783 <span style="color:#64748b;">(19.0%)</span></td>
+              <td class="num">-8,385 (-41.6%)</td>
+            </tr>
+            <tr>
+              <td>3 SKUs</td>
+              <td class="num">9,169 <span style="color:#64748b;">(13.8%)</span></td>
+              <td class="num">7,935 <span style="color:#64748b;">(12.2%)</span></td>
+              <td class="num">6,041 <span style="color:#64748b;">(10.1%)</span></td>
+              <td class="num">5,424 <span style="color:#64748b;">(8.7%)</span></td>
+              <td class="num">5,160 <span style="color:#64748b;">(8.3%)</span></td>
+              <td class="num">-4,009 (-43.7%)</td>
+            </tr>
+            <tr>
+              <td>4+ SKUs</td>
+              <td class="num">6,153 <span style="color:#64748b;">(9.3%)</span></td>
+              <td class="num">6,763 <span style="color:#64748b;">(10.4%)</span></td>
+              <td class="num">4,116 <span style="color:#64748b;">(6.9%)</span></td>
+              <td class="num">3,861 <span style="color:#64748b;">(6.2%)</span></td>
+              <td class="num">3,465 <span style="color:#64748b;">(5.6%)</span></td>
+              <td class="num">-2,688 (-43.7%)</td>
+            </tr>
+            <tr style="background:#f8fafc; font-weight:700;">
+              <td>Tổng đơn hàng</td>
+              <td class="num">66,250</td>
+              <td class="num">64,836</td>
+              <td class="num">59,530</td>
+              <td class="num">62,481</td>
+              <td class="num">62,133</td>
+              <td class="num">-4,117 (-6.2%)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 4: SKU Root Cause Table -->
+  <div class="card" style="margin-top: 20px;">
+    <div class="card-header">
+      <div>
+        <div class="card-title">7. Danh sách các SKU khuyến mãi "Mua 2 tính 1" giảm độ phủ (theo Sell-in &amp; Tồn kho)</div>
+        <div class="card-subtitle">11 mã khuyến mãi ngừng/giảm Sell-in làm giảm số điểm phủ từ T09 đến T11/2026</div>
+      </div>
+      <span class="pill pill-amber">Khách hàng mới/quay lại T11 (6,000 điểm): 1.85 SKU/Outlet</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mã SKU</th>
+            <th>Tên sản phẩm (theo Master / Stock)</th>
+            <th>Nhóm hàng</th>
+            <th class="num">ASO T07/26</th>
+            <th class="num">ASO T10/26</th>
+            <th class="num">ASO T11/26</th>
+            <th class="num">Mất điểm phủ</th>
+            <th>Trạng thái Sell-in (Nhập NPP)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>1027693</code></td>
+            <td><strong>Mì Tôm chua cay 88g (Mua 2 tính 1)</strong></td>
+            <td>12. Noodles</td>
+            <td class="num">12,977</td>
+            <td class="num">4,302</td>
+            <td class="num">1,917</td>
+            <td class="num"><span class="pill pill-red">-11,060</span></td>
+            <td>T6–T8: 1.0–2.15 tỷ/tháng &rarr; <strong>T11 = 0</strong></td>
+          </tr>
+          <tr>
+            <td><code>1027694</code></td>
+            <td><strong>Mì Bò hầm hương rau thơm 76g (Mua 2 tính 1)</strong></td>
+            <td>12. Noodles</td>
+            <td class="num">11,986</td>
+            <td class="num">2,466</td>
+            <td class="num">1,283</td>
+            <td class="num"><span class="pill pill-red">-10,703</span></td>
+            <td>T6–T8: 0.77–1.72 tỷ/tháng &rarr; <strong>T11 = 0</strong></td>
+          </tr>
+          <tr>
+            <td><code>1027696</code></td>
+            <td><strong>Mì trộn vị Gà xốt kem cà chua 88g (Mua 2 tính 1)</strong></td>
+            <td>12. Noodles</td>
+            <td class="num">3,785</td>
+            <td class="num">293</td>
+            <td class="num">86</td>
+            <td class="num"><span class="pill pill-red">-3,699</span></td>
+            <td>T7–T8: 0.86–1.04 tỷ/tháng &rarr; <strong>T10–T11 = 0</strong></td>
+          </tr>
+          <tr>
+            <td><code>1027695</code></td>
+            <td><strong>Mì trộn xốt tương đen 88g (Mua 2 tính 1)</strong></td>
+            <td>12. Noodles</td>
+            <td class="num">3,283</td>
+            <td class="num">132</td>
+            <td class="num">20</td>
+            <td class="num"><span class="pill pill-red">-3,263</span></td>
+            <td>T7–T8: 1.43–1.54 tỷ/tháng &rarr; <strong>T10–T11 = 0</strong></td>
+          </tr>
+          <tr>
+            <td><code>1026376</code></td>
+            <td><strong>BBG RB Giòn Chà bông Cá hồi 45g*2*20EA (Mua 2 tính 1)</strong></td>
+            <td>03. Snack (Seaweed)</td>
+            <td class="num">4,267</td>
+            <td class="num">675</td>
+            <td class="num">562</td>
+            <td class="num"><span class="pill pill-red">-3,705</span></td>
+            <td><strong>Ngừng Sell-in từ T8–T11</strong></td>
+          </tr>
+          <tr>
+            <td><code>1026381</code></td>
+            <td><strong>BBG RB Giòn Nước tương 30g*2*20EA (Mua 2 tính 1)</strong></td>
+            <td>03. Snack (Seaweed)</td>
+            <td class="num">3,533</td>
+            <td class="num">440</td>
+            <td class="num">548</td>
+            <td class="num"><span class="pill pill-red">-2,985</span></td>
+            <td><strong>Ngừng Sell-in từ T7–T11</strong></td>
+          </tr>
+          <tr>
+            <td><code>1026377</code></td>
+            <td><strong>BBG RB Giòn Nước tương 50g*2*20EA (Mua 2 tính 1)</strong></td>
+            <td>03. Snack (Seaweed)</td>
+            <td class="num">3,139</td>
+            <td class="num">558</td>
+            <td class="num">503</td>
+            <td class="num"><span class="pill pill-red">-2,636</span></td>
+            <td><strong>Ngừng Sell-in từ T8–T11</strong></td>
+          </tr>
+          <tr>
+            <td><code>1027801/02/03</code></td>
+            <td><strong>BBG RB Giòn Chà bông Bò / Gà / Tôm 45g (Mua 2 tính 1)</strong></td>
+            <td>03. Snack (Seaweed)</td>
+            <td class="num">6,086</td>
+            <td class="num">756</td>
+            <td class="num">383</td>
+            <td class="num"><span class="pill pill-red">-5,703</span></td>
+            <td><strong>Ngừng Sell-in từ T7–T11</strong></td>
+          </tr>
+          <tr>
+            <td><code>1027063</code></td>
+            <td><strong>Chả Giò GĐ Tôm Mực 440g (MUA 2 TÍNH TIỀN 1)</strong></td>
+            <td>01. Wrap Food</td>
+            <td class="num">1,894</td>
+            <td class="num">709</td>
+            <td class="num">432</td>
+            <td class="num"><span class="pill pill-amber">-1,462</span></td>
+            <td><strong>Ngừng Sell-in từ T8–T11</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Row 5: Sell-in & NPP Stock Analysis -->
+  <div class="grid-2" style="margin-top: 20px;">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">8. Số SKU bình quân mỗi NPP: Sell-in &amp; Tồn kho Ambient đều thu hẹp</div>
+          <div class="card-subtitle">Số SKU TB/NPP ở khâu Nhập (Sell-in) và Tồn kho (Stock) từ T06 &rarr; T11/2026</div>
+        </div>
+        <div class="toggle-group" id="invMetricToggle">
+          <button class="toggle-btn active" onclick="setInvMetric('stock', this)">Tồn kho NPP (SKU/NPP)</button>
+          <button class="toggle-btn" onclick="setInvMetric('sellin', this)">Sell-in GT (SKU/NPP)</button>
+        </div>
+      </div>
+      <div id="chartInvSku" class="chart-box"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">9. Đối chiếu Sell-in &amp; Tồn kho NPP: 12. Noodles vs 03. Snack (Tỷ VNĐ)</div>
+          <div class="card-subtitle">Noodles giảm cả Sell-in lẫn tồn kho (-53%), trong khi Snack duy trì tồn kho cao (10.35 tỷ) nhưng thay đổi cơ cấu mã</div>
+        </div>
+      </div>
+      <div id="chartNoodleSnack" class="chart-box"></div>
+    </div>
+  </div>
+
+  <!-- Row 6: Dropped SKUs List for Noodles & Seaweed -->
+  <div class="card" style="margin-top: 20px;">
+    <div class="card-header">
+      <div>
+        <div class="card-title">10. Danh sách các SKU giảm độ phủ thuộc Nhóm Mì (12. Noodles) &amp; Nhóm Rong biển (Seaweed)</div>
+        <div class="card-subtitle">Số điểm bán có mua (ASO) từ T07/2026 đến T11/2026 và chênh lệch so với mức cao nhất T07–T08</div>
+      </div>
+      <div class="toggle-group" id="skuListToggle">
+        <button class="toggle-btn active" onclick="showSkuTab('noodles', this)">Nhóm Mì (12. Noodles)</button>
+        <button class="toggle-btn" onclick="showSkuTab('seaweed', this)">Nhóm Rong biển (Seaweed)</button>
+      </div>
+    </div>
+
+    <!-- Noodles Table -->
+    <div id="tab-noodles" class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mã SKU</th>
+            <th>Tên sản phẩm</th>
+            <th>Phân loại (New PH2)</th>
+            <th class="num">T07/26</th>
+            <th class="num">T08/26</th>
+            <th class="num">T09/26</th>
+            <th class="num">T10/26</th>
+            <th class="num">T11/26</th>
+            <th class="num">Chênh lệch vs T07–T08</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>1027693</code></td><td><strong>MÌ TÔM CHUA CAY 88G*2*30EA</strong> <span class="pill pill-amber">Mã KM</span></td><td>Soup Noodle</td><td class="num">12,977</td><td class="num">7,564</td><td class="num">5,921</td><td class="num">4,302</td><td class="num">1,917</td><td class="num"><span class="pill pill-red">-11,060</span></td></tr>
+          <tr><td><code>1027694</code></td><td><strong>MÌ BÒ HẦM HƯƠNG RAU THƠM 76G*2*30</strong> <span class="pill pill-amber">Mã KM</span></td><td>Soup Noodle</td><td class="num">11,986</td><td class="num">6,087</td><td class="num">3,785</td><td class="num">2,466</td><td class="num">1,283</td><td class="num"><span class="pill pill-red">-10,703</span></td></tr>
+          <tr><td><code>1027696</code></td><td><strong>MÌ TRỘN VỊ GÀ XỐT KEM CÀ CHUA 88G*2*30EA</strong> <span class="pill pill-amber">Mã KM</span></td><td>Mixed Noodle</td><td class="num">3,785</td><td class="num">1,023</td><td class="num">442</td><td class="num">293</td><td class="num">86</td><td class="num"><span class="pill pill-red">-3,699</span></td></tr>
+          <tr><td><code>1027695</code></td><td><strong>MÌ TRỘN XỐT TƯƠNG ĐEN 88G*2*30</strong> <span class="pill pill-amber">Mã KM</span></td><td>Mixed Noodle</td><td class="num">3,283</td><td class="num">694</td><td class="num">171</td><td class="num">132</td><td class="num">20</td><td class="num"><span class="pill pill-red">-3,263</span></td></tr>
+          <tr><td><code>1027575</code></td><td>MÌ TRỘN XỐT TƯƠNG ĐEN 88G*30 <em>(Mã thường)</em></td><td>Mixed Noodle</td><td class="num">2,424</td><td class="num">4,424</td><td class="num">3,240</td><td class="num">3,058</td><td class="num">2,325</td><td class="num"><span class="pill pill-red">-2,099</span></td></tr>
+          <tr><td><code>1027576</code></td><td>MÌ TRỘN VỊ GÀ XỐT KEM CÀ CHUA 88G*30EA <em>(Mã thường)</em></td><td>Mixed Noodle</td><td class="num">994</td><td class="num">1,370</td><td class="num">716</td><td class="num">818</td><td class="num">751</td><td class="num"><span class="pill pill-amber">-619</span></td></tr>
+          <tr><td><code>1025636</code></td><td>BBG MÌ XÀO HQ GÀ 122G*24EA</td><td>Chicken</td><td class="num">15</td><td class="num">10</td><td class="num">90</td><td class="num">3</td><td class="num">2</td><td class="num"><span class="pill pill-amber">-13</span></td></tr>
+          <tr><td><code>1025649</code></td><td>BBG MÌ XÀO HQ KIMCHI 122G*24</td><td>Kimchi</td><td class="num">15</td><td class="num">3</td><td class="num">87</td><td class="num">3</td><td class="num">8</td><td class="num"><span class="pill pill-amber">-7</span></td></tr>
+          <tr><td><code>1027155</code></td><td>BBG (MÌ XÀO KIMCHI 122G+RONG BIỂN 4G)*24</td><td>Kimchi</td><td class="num">2</td><td class="num">6</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num"><span class="pill pill-amber">-6</span></td></tr>
+          <tr><td><code>1027154</code></td><td>BBG (MÌ XÀO GÀ 122G+RONG BIỂN 4G)*24</td><td>Chicken</td><td class="num">1</td><td class="num">6</td><td class="num">0</td><td class="num">0</td><td class="num">4</td><td class="num"><span class="pill pill-amber">-2</span></td></tr>
+          <tr><td><code>1027759</code></td><td>BBG MÌ XÀO GÀ-K XÔNG KHÓI 122G*2*24</td><td>Chicken</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num"><span class="pill pill-amber">-1</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Seaweed Table -->
+    <div id="tab-seaweed" class="table-wrap" style="display:none;">
+      <table>
+        <thead>
+          <tr>
+            <th>Mã SKU</th>
+            <th>Tên sản phẩm</th>
+            <th>Phân loại (New PH2)</th>
+            <th class="num">T07/26</th>
+            <th class="num">T08/26</th>
+            <th class="num">T09/26</th>
+            <th class="num">T10/26</th>
+            <th class="num">T11/26</th>
+            <th class="num">Rớt vs Đỉnh (T7–T8)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>1026376</code></td><td><strong>BBG RB CHÀ BÔNG CÁ HỒI 45G*2*20EA</strong> <span class="pill pill-amber">Mã KM</span></td><td>Jaban</td><td class="num">4,267</td><td class="num">2,625</td><td class="num">1,210</td><td class="num">675</td><td class="num">562</td><td class="num"><span class="pill pill-red">-3,705</span></td></tr>
+          <tr><td><code>1027238</code></td><td><strong>BBG RB TRUYỀN THỐNG 4G*3*24EA VN</strong></td><td>Seasoned Seaweed</td><td class="num">8,124</td><td class="num">10,654</td><td class="num">6,196</td><td class="num">6,959</td><td class="num">7,186</td><td class="num"><span class="pill pill-red">-3,468</span></td></tr>
+          <tr><td><code>1026381</code></td><td><strong>BBG RB GIÒN NƯỚC TƯƠNG 30G*2*20EA</strong> <span class="pill pill-amber">Mã KM</span></td><td>Jaban</td><td class="num">3,533</td><td class="num">2,026</td><td class="num">404</td><td class="num">440</td><td class="num">548</td><td class="num"><span class="pill pill-red">-2,985</span></td></tr>
+          <tr><td><code>1026377</code></td><td><strong>BBG RB GIÒN NƯỚC TƯƠNG 50G*2*20EA</strong> <span class="pill pill-amber">Mã KM</span></td><td>Jaban</td><td class="num">3,139</td><td class="num">1,880</td><td class="num">1,049</td><td class="num">558</td><td class="num">503</td><td class="num"><span class="pill pill-red">-2,636</span></td></tr>
+          <tr><td><code>1027801</code></td><td><strong>BBG RB GIÒN CHÀ BÔNG BÒ 45G*2*20EA GT</strong> <span class="pill pill-amber">Mã KM</span></td><td>Jaban</td><td class="num">2,618</td><td class="num">1,884</td><td class="num">853</td><td class="num">331</td><td class="num">78</td><td class="num"><span class="pill pill-red">-2,540</span></td></tr>
+          <tr><td><code>1027241</code></td><td><strong>BBG RB VỊ T.THỐNG MUỐI HỒNG 4G*3*24EA</strong></td><td>Seasoned Seaweed</td><td class="num">2,763</td><td class="num">3,890</td><td class="num">3,119</td><td class="num">2,780</td><td class="num">2,171</td><td class="num"><span class="pill pill-red">-1,719</span></td></tr>
+          <tr><td><code>1027802</code></td><td><strong>BBG RB GIÒN CHÀ BÔNG GÀ 45G*2*20EA GT</strong> <span class="pill pill-amber">Mã KM</span></td><td>Jaban</td><td class="num">1,744</td><td class="num">978</td><td class="num">588</td><td class="num">184</td><td class="num">101</td><td class="num"><span class="pill pill-red">-1,643</span></td></tr>
+          <tr><td><code>1027803</code></td><td><strong>BBG RB GIÒN CHÀ BÔNG TÔM 45G*2*20EA GT</strong> <span class="pill pill-amber">Mã KM</span></td><td>Jaban</td><td class="num">1,724</td><td class="num">864</td><td class="num">615</td><td class="num">241</td><td class="num">204</td><td class="num"><span class="pill pill-red">-1,520</span></td></tr>
+          <tr><td><code>1027934</code></td><td><strong>BBG RB GIÒN CÁ HỒI 45G*20EA (BUNDLE)</strong></td><td>Jaban</td><td class="num">438</td><td class="num">1,524</td><td class="num">718</td><td class="num">262</td><td class="num">70</td><td class="num"><span class="pill pill-red">-1,454</span></td></tr>
+          <tr><td><code>1027240</code></td><td><strong>BBG RONG BIỂN BBQ 4G*3*24EA VN</strong></td><td>Seasoned Seaweed</td><td class="num">3,357</td><td class="num">4,696</td><td class="num">2,426</td><td class="num">3,121</td><td class="num">3,435</td><td class="num"><span class="pill pill-red">-1,261</span></td></tr>
+          <tr><td><code>1027935</code></td><td>BBG RB GIÒN GÀ 45G*20EA (BUNDLE)</td><td>Jaban</td><td class="num">652</td><td class="num">931</td><td class="num">540</td><td class="num">267</td><td class="num">77</td><td class="num"><span class="pill pill-amber">-854</span></td></tr>
+          <tr><td><code>1027932</code></td><td>BBG RB GIÒN N.TƯƠNG 30G*20EA (BUNDLE)</td><td>Jaban</td><td class="num">736</td><td class="num">852</td><td class="num">151</td><td class="num">63</td><td class="num">4</td><td class="num"><span class="pill pill-amber">-848</span></td></tr>
+          <tr><td><code>1027936</code></td><td>BBG RB GIÒN BÒ 45G*20EA (BUNDLE)</td><td>Jaban</td><td class="num">545</td><td class="num">1,058</td><td class="num">564</td><td class="num">477</td><td class="num">428</td><td class="num"><span class="pill pill-amber">-630</span></td></tr>
+          <tr><td><code>1023370</code></td><td>BIBIGO ROASTED SEAWEED 10G*50EA</td><td>Gimbap Gim</td><td class="num">2,945</td><td class="num">3,335</td><td class="num">2,887</td><td class="num">3,071</td><td class="num">2,871</td><td class="num"><span class="pill pill-amber">-464</span></td></tr>
+          <tr><td><code>1023246</code></td><td>BBG Snack rong biển Original 25g*20EA</td><td>Seaweed Snack</td><td class="num">1,044</td><td class="num">1,341</td><td class="num">1,144</td><td class="num">1,138</td><td class="num">949</td><td class="num"><span class="pill pill-amber">-392</span></td></tr>
+          <tr><td><code>1027933</code></td><td>BBG RB GIÒN N.TƯƠNG 50G*20EA (BUNDLE)</td><td>Jaban</td><td class="num">142</td><td class="num">564</td><td class="num">208</td><td class="num">150</td><td class="num">200</td><td class="num"><span class="pill pill-amber">-364</span></td></tr>
+          <tr><td><code>1027937</code></td><td>BBG RB GIÒN TÔM 45G*20EA (BUNDLE)</td><td>Jaban</td><td class="num">631</td><td class="num">785</td><td class="num">445</td><td class="num">383</td><td class="num">434</td><td class="num"><span class="pill pill-amber">-351</span></td></tr>
+          <tr><td><code>1023245</code></td><td>BBG Snack Rong biển Honey Corn 25g*20EA</td><td>Seaweed Snack</td><td class="num">908</td><td class="num">1,103</td><td class="num">885</td><td class="num">934</td><td class="num">778</td><td class="num"><span class="pill pill-amber">-325</span></td></tr>
+          <tr><td><code>1024141</code></td><td>BBG SNACK RONG BIỂN CHEESECORN 25G*20EA</td><td>Seaweed Snack</td><td class="num">827</td><td class="num">1,064</td><td class="num">911</td><td class="num">940</td><td class="num">793</td><td class="num"><span class="pill pill-amber">-271</span></td></tr>
+          <tr><td><code>1027246</code></td><td>BBG RONG BIỂN SÒ ĐIỆP 4G*3*24EA</td><td>Seasoned Seaweed</td><td class="num">201</td><td class="num">230</td><td class="num">70</td><td class="num">14</td><td class="num">14</td><td class="num"><span class="pill pill-amber">-216</span></td></tr>
+          <tr><td><code>1026339</code></td><td>BBG RB TRUYỀN THỐNG 4G*3*12EA VN</td><td>Seasoned Seaweed</td><td class="num">202</td><td class="num">121</td><td class="num">94</td><td class="num">164</td><td class="num">0</td><td class="num"><span class="pill pill-amber">-202</span></td></tr>
+          <tr><td><code>1020551</code></td><td>NATUREAT ROASTED SEAWEED [230GX36]</td><td>Gimbap Gim</td><td class="num">273</td><td class="num">170</td><td class="num">169</td><td class="num">145</td><td class="num">75</td><td class="num"><span class="pill pill-amber">-198</span></td></tr>
+          <tr><td><code>1025113</code></td><td>BBG SNACK RONG BIỂN VỊ CUA 25G*20EA</td><td>Seaweed Snack</td><td class="num">327</td><td class="num">521</td><td class="num">455</td><td class="num">410</td><td class="num">339</td><td class="num"><span class="pill pill-amber">-182</span></td></tr>
+          <tr><td><code>1025581</code></td><td>BBG RONG BIỂN DẦU MÈ 4G*3*12EA VN</td><td>Seasoned Seaweed</td><td class="num">178</td><td class="num">126</td><td class="num">1</td><td class="num">3</td><td class="num">0</td><td class="num"><span class="pill pill-amber">-178</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer">
+    CJ Foods Vietnam — GT Performance Analytics | Dữ liệu trích xuất từ <code>D:\Data Web Performance\Sales_Database.db</code>
+  </div>
+
+</div>
+
+<script>
+  const isMob = () => window.innerWidth <= 640;
+  const baseTooltip = (axisType) => ({
+    trigger: 'axis',
+    confine: true,
+    backgroundColor: 'rgba(15, 23, 42, 0.94)',
+    borderColor: 'rgba(255,255,255,0.12)',
+    textStyle: { color: '#f8fafc', fontSize: isMob() ? 11.5 : 12.5 },
+    ...(axisType ? { axisPointer: { type: axisType } } : {})
+  });
+
+  const regionData = {
+    "Toàn quốc": {
+      c1: { sku_out: [3.10, 2.99, 2.47, 2.40, 2.27], sku_ord: [1.96, 1.94, 1.71, 1.64, 1.60], aso: [36.86, 37.15, 36.15, 37.50, 38.31], sellout: [42.76, 42.52, 42.10, 43.00, 43.58] },
+      c2: { amb: [99358, 89963, 67939, 68493, 63275], frz: [24058, 28636, 27182, 26595, 28117], chl: [6347, 7088, 6866, 7087, 7811] },
+      c3: { outlet: [-0.770, -0.219, 0.020, 0.064, 0.072, -0.833], order: [-0.444, -0.078, 0.041, 0.063, 0.056, -0.362] }
+    },
+    "Cần Thơ": {
+      c1: { sku_out: [2.84, 2.66, 2.17, 2.26, 2.27], sku_ord: [1.92, 1.80, 1.61, 1.60, 1.64], aso: [5.07, 4.89, 4.26, 4.79, 5.03], sellout: [6.96, 6.26, 6.15, 7.03, 7.41] },
+      c2: { amb: [13785, 12352, 8398, 9992, 10531], frz: [2817, 2581, 2319, 2474, 2611], chl: [363, 457, 435, 390, 313] },
+      c3: { outlet: [-0.724, 0.128, -0.024, 0.010, 0.037, -0.573], order: [-0.432, 0.129, -0.014, 0.013, 0.029, -0.275] }
+    },
+    "HCM": {
+      c1: { sku_out: [3.51, 3.50, 3.14, 2.90, 2.65], sku_ord: [2.20, 2.24, 2.07, 1.90, 1.80], aso: [4.01, 3.69, 3.82, 4.11, 3.79], sellout: [5.25, 4.62, 4.82, 5.50, 4.64] },
+      c2: { amb: [13979, 12504, 11140, 10775, 9416], frz: [1833, 2026, 2188, 2299, 1847], chl: [601, 497, 607, 786, 616] },
+      c3: { outlet: [-1.073, 0.044, 0.002, 0.131, 0.041, -0.855], order: [-0.634, 0.080, 0.023, 0.108, 0.022, -0.401] }
+    },
+    "Hà Nội": {
+      c1: { sku_out: [3.09, 3.16, 2.64, 2.39, 2.40], sku_ord: [1.89, 1.95, 1.75, 1.68, 1.62], aso: [6.93, 7.20, 6.67, 6.58, 7.36], sellout: [6.39, 7.60, 7.26, 6.37, 7.55] },
+      c2: { amb: [15159, 14708, 9790, 8368, 9215], frz: [6163, 7934, 7222, 6517, 7131], chl: [2648, 2912, 2943, 2790, 3526] },
+      c3: { outlet: [-0.665, -0.216, -0.064, 0.112, 0.144, -0.689], order: [-0.375, -0.092, -0.009, 0.103, 0.101, -0.272] }
+    },
+    "Hải Phòng": {
+      c1: { sku_out: [2.98, 2.90, 2.42, 2.45, 2.17], sku_ord: [1.78, 1.79, 1.62, 1.58, 1.47], aso: [8.00, 8.36, 8.44, 8.43, 8.57], sellout: [7.62, 7.81, 8.11, 8.18, 8.41] },
+      c2: { amb: [19599, 17688, 13848, 14050, 10712], frz: [5980, 7708, 7869, 7123, 7974], chl: [1059, 1355, 1221, 1494, 1734] },
+      c3: { outlet: [-0.725, -0.376, 0.108, 0.080, 0.102, -0.811], order: [-0.400, -0.181, 0.110, 0.074, 0.084, -0.313] }
+    },
+    "Nha Trang": {
+      c1: { sku_out: [3.30, 3.09, 2.37, 2.33, 2.23], sku_ord: [2.14, 2.12, 1.74, 1.63, 1.62], aso: [8.40, 8.49, 8.32, 8.71, 9.07], sellout: [11.13, 10.60, 10.00, 10.37, 10.93] },
+      c2: { amb: [26617, 23968, 17479, 18120, 17761], frz: [4015, 4966, 4125, 4293, 4938], chl: [697, 885, 707, 618, 696] },
+      c3: { outlet: [-0.897, -0.250, -0.004, 0.029, 0.058, -1.064], order: [-0.532, -0.093, 0.023, 0.035, 0.047, -0.520] }
+    },
+    "Đà Nẵng": {
+      c1: { sku_out: [2.92, 2.63, 2.25, 2.18, 2.02], sku_ord: [1.86, 1.77, 1.57, 1.49, 1.50], aso: [4.45, 4.52, 4.63, 4.88, 4.50], sellout: [5.42, 5.64, 5.75, 5.55, 4.63] },
+      c2: { amb: [10219, 8743, 7284, 7188, 5640], frz: [3250, 3421, 3459, 3889, 3616], chl: [979, 982, 953, 1009, 926] },
+      c3: { outlet: [-0.550, -0.459, 0.084, 0.034, -0.013, -0.904], order: [-0.307, -0.226, 0.112, 0.050, 0.004, -0.367] }
+    }
+  };
+
+  let currentGlobalRegion = 'Toàn quốc';
+  let currentProdMetric = 'outlet';
+
+  // 1. Trend Chart
+  const chartTrend = echarts.init(document.getElementById('chartTrend'));
+  function renderTrend(reg) {
+    const d = regionData[reg].c1;
+    const maxRight = reg === 'Toàn quốc' ? 48 : Math.ceil(Math.max(...d.aso, ...d.sellout) * 1.25);
+    chartTrend.setOption({
+      tooltip: { trigger: 'axis' },
+      legend: { data: ['SKU/Outlet', 'SKU/Order (LPPC)', 'ASO (Nghìn điểm)', 'Sell-out (Tỷ)'], bottom: 0, textStyle: { fontSize: 11 } },
+      grid: { left: 48, right: 48, top: 24, bottom: 52 },
+      xAxis: { type: 'category', data: ['T07/26', 'T08/26', 'T09/26', 'T10/26', 'T11/26'] },
+      yAxis: [
+        { type: 'value', name: 'SKU', min: 0, max: 4.0, splitLine: { lineStyle: { type: 'dashed' } } },
+        { type: 'value', name: 'ASO (k) / Tỷ', min: 0, max: maxRight, splitLine: { show: false } }
+      ],
+      series: [
+        {
+          name: 'SKU/Outlet', type: 'line', smooth: true, symbolSize: 8,
+          data: d.sku_out,
+          itemStyle: { color: '#f97316' }, lineStyle: { width: 3 },
+          label: { show: true, position: 'top', fontWeight: 'bold', color: '#c2410c' }
+        },
+        {
+          name: 'SKU/Order (LPPC)', type: 'line', smooth: true, symbolSize: 8,
+          data: d.sku_ord,
+          itemStyle: { color: '#0d9488' }, lineStyle: { width: 3 },
+          label: { show: true, position: 'bottom', fontWeight: 'bold', color: '#0f766e' }
+        },
+        {
+          name: 'ASO (Nghìn điểm)', type: 'bar', yAxisIndex: 1, barWidth: 20,
+          data: d.aso,
+          itemStyle: { color: 'rgba(15, 76, 129, 0.22)', borderRadius: [4,4,0,0] }
+        },
+        {
+          name: 'Sell-out (Tỷ)', type: 'line', yAxisIndex: 1, smooth: true,
+          data: d.sellout,
+          itemStyle: { color: '#0f4c81' }, lineStyle: { width: 2, type: 'dashed' }
+        }
+      ]
+    });
+  }
+
+  // 2. Storage Order Lines Chart
+  const chartStorage = echarts.init(document.getElementById('chartStorage'));
+  function renderStorage(reg) {
+    const d = regionData[reg].c2;
+    chartStorage.setOption({
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+      legend: { data: ['Ambient', 'Frozen', 'Chilled'], bottom: 0 },
+      grid: { left: 56, right: 20, top: 24, bottom: 48 },
+      xAxis: { type: 'category', data: ['T07/26', 'T08/26', 'T09/26', 'T10/26', 'T11/26'] },
+      yAxis: { type: 'value', name: 'Dòng SKU', splitLine: { lineStyle: { type: 'dashed' } } },
+      series: [
+        {
+          name: 'Ambient', type: 'bar', stack: 'total', barWidth: 34,
+          data: d.amb,
+          itemStyle: { color: '#e11d48' },
+          label: { show: true, position: 'inside', color: '#fff', fontSize: 11, formatter: p => (p.value/1000).toFixed(1)+'k' }
+        },
+        {
+          name: 'Frozen', type: 'bar', stack: 'total',
+          data: d.frz,
+          itemStyle: { color: '#0284c7' },
+          label: { show: true, position: 'inside', color: '#fff', fontSize: 11, formatter: p => (p.value/1000).toFixed(1)+'k' }
+        },
+        {
+          name: 'Chilled', type: 'bar', stack: 'total',
+          data: d.chl,
+          itemStyle: { color: '#16a34a', borderRadius: [4,4,0,0] }
+        }
+      ]
+    });
+  }
+
+  // 3. Product Contribution Chart
+  const chartProd = echarts.init(document.getElementById('chartProdContrib'));
+  const prodCats = ['12. Noodles\n(Mì ăn liền)', '03. Snack\n(Rong biển...)', '01. Wrap Food\n(Chả giò, Mandu)', '09. ETC + Khác\n(Kim chi, Bột...)', '04. Meat/Seafood\n(Xúc xích, Cá viên)', 'TỔNG BIẾN ĐỘNG\n(T07 → T11)'];
+  function renderProd(type, reg) {
+    const vals = regionData[reg].c3[type];
+    // Update toggle labels
+    const btns = document.querySelectorAll('#prodMetricToggle .toggle-btn');
+    if (btns.length >= 2) {
+      btns[0].textContent = 'SKU/Outlet (' + regionData[reg].c3.outlet[5].toFixed(2) + ')';
+      btns[1].textContent = 'SKU/Order (' + regionData[reg].c3.order[5].toFixed(2) + ')';
+    }
+    chartProd.setOption({
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+      grid: { left: 135, right: 52, top: 16, bottom: 24 },
+      xAxis: { type: 'value', splitLine: { lineStyle: { type: 'dashed' } } },
+      yAxis: { type: 'category', data: prodCats, inverse: true, axisLabel: { fontSize: 11.5 } },
+      series: [{
+        type: 'bar',
+        barWidth: 26,
+        data: vals.map((v, idx) => ({
+          value: v,
+          itemStyle: {
+            color: idx === vals.length - 1 ? '#0f172a' : (v < 0 ? '#e11d48' : '#16a34a'),
+            borderRadius: v < 0 ? [4,0,0,4] : [0,4,4,0]
+          }
+        })),
+        label: {
+          show: true,
+          position: 'outside',
+          fontWeight: 'bold',
+          formatter: p => (p.value > 0 ? '+' : '') + p.value.toFixed(3)
+        }
+      }]
+    });
+  }
+  function setProdMetric(type, btn) {
+    document.querySelectorAll('#prodMetricToggle .toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentProdMetric = type;
+    renderProd(currentProdMetric, currentGlobalRegion);
+  }
+  function setGlobalRegion(reg, btn) {
+    document.querySelectorAll('#globalRegionFilter .toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentGlobalRegion = reg;
+    renderTrend(reg);
+    renderStorage(reg);
+    renderProd(currentProdMetric, reg);
+  }
+  renderTrend('Toàn quốc');
+  renderStorage('Toàn quốc');
+  renderProd('outlet', 'Toàn quốc');
+
+  // 4. Region Chart
+  const chartRegion = echarts.init(document.getElementById('chartRegion'));
+  const regData = {
+    outlet: {
+      regions: ['Nha Trang (-1.06)', 'Đà Nẵng (-0.90)', 'HCM (-0.86)', 'Hải Phòng (-0.81)', 'Hà Nội (-0.69)', 'Cần Thơ (-0.57)'],
+      t07: [3.30, 2.92, 3.51, 2.98, 3.09, 2.84],
+      t10: [2.33, 2.18, 2.90, 2.45, 2.39, 2.26],
+      t11: [2.23, 2.02, 2.65, 2.17, 2.40, 2.27]
+    },
+    order: {
+      regions: ['Nha Trang (-0.52)', 'HCM (-0.40)', 'Đà Nẵng (-0.37)', 'Hải Phòng (-0.31)', 'Cần Thơ (-0.28)', 'Hà Nội (-0.27)'],
+      t07: [2.14, 2.20, 1.86, 1.78, 1.92, 1.89],
+      t10: [1.63, 1.90, 1.49, 1.58, 1.60, 1.68],
+      t11: [1.62, 1.80, 1.50, 1.47, 1.64, 1.62]
+    }
+  };
+  function renderRegion(type) {
+    const d = regData[type];
+    const mob = isMob();
+    chartRegion.setOption({
+      animationDuration: 650,
+      animationEasing: 'cubicOut',
+      tooltip: baseTooltip('shadow'),
+      legend: { data: ['T07/2026', 'T10/2026', 'T11/2026'], bottom: 0, textStyle: { fontSize: mob ? 10.5 : 12 } },
+      grid: { left: mob ? 32 : 42, right: 12, top: 24, bottom: mob ? 62 : 48 },
+      xAxis: { type: 'category', data: d.regions, axisLabel: { fontSize: mob ? 10 : 11, interval: 0, rotate: mob ? 22 : 0 } },
+      yAxis: { type: 'value', splitLine: { lineStyle: { type: 'dashed' } } },
+      series: [
+        { name: 'T07/2026', type: 'bar', data: d.t07, itemStyle: { color: '#94a3b8', borderRadius: [3,3,0,0] }, label: { show: !mob, position: 'top', fontSize: 10.5 } },
+        { name: 'T10/2026', type: 'bar', data: d.t10, itemStyle: { color: '#f97316', borderRadius: [3,3,0,0] }, label: { show: !mob, position: 'top', fontSize: 10.5 } },
+        { name: 'T11/2026', type: 'bar', data: d.t11, itemStyle: { color: '#e11d48', borderRadius: [3,3,0,0] }, label: { show: true, position: 'top', fontSize: mob ? 9.5 : 10.5, fontWeight: 'bold' } }
+      ]
+    });
+  }
+  function setRegionMetric(type, btn) {
+    document.querySelectorAll('#regionMetricToggle .toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderRegion(type);
+  }
+  renderRegion('outlet');
+
+  // 5. Channel Chart
+  const chartChannel = echarts.init(document.getElementById('chartChannel'));
+  const chanData = {
+    outlet: {
+      names: ['CS_LOCAL', 'SDL', 'CHTC', 'NT', 'HRC', 'THC', 'THTT'],
+      t07: [9.15, 5.02, 3.83, 3.30, 2.95, 2.89, 2.87],
+      t11: [7.28, 4.42, 2.88, 2.95, 2.45, 2.14, 2.02]
+    },
+    order: {
+      names: ['CS_LOCAL', 'SDL', 'CHTC', 'NT', 'HRC', 'THC', 'THTT'],
+      t07: [3.46, 2.16, 2.10, 1.78, 1.83, 1.92, 1.91],
+      t11: [2.66, 2.03, 1.80, 1.69, 1.68, 1.53, 1.49]
+    }
+  };
+  function renderChannel(type) {
+    const d = chanData[type];
+    const mob = isMob();
+    chartChannel.setOption({
+      animationDuration: 650,
+      animationEasing: 'cubicOut',
+      tooltip: baseTooltip('shadow'),
+      legend: { data: ['T07/2026', 'T11/2026'], bottom: 0, textStyle: { fontSize: mob ? 10.5 : 12 } },
+      grid: { left: mob ? 32 : 42, right: 12, top: 24, bottom: mob ? 54 : 44 },
+      xAxis: { type: 'category', data: d.names, axisLabel: { fontSize: mob ? 10 : 11, interval: 0, rotate: mob ? 20 : 0 } },
+      yAxis: { type: 'value', splitLine: { lineStyle: { type: 'dashed' } } },
+      series: [
+        { name: 'T07/2026', type: 'bar', data: d.t07, itemStyle: { color: '#64748b', borderRadius: [3,3,0,0] }, label: { show: true, position: 'top', fontSize: mob ? 9.5 : 10.5 } },
+        { name: 'T11/2026', type: 'bar', data: d.t11, itemStyle: { color: '#0f4c81', borderRadius: [3,3,0,0] }, label: { show: true, position: 'top', fontSize: mob ? 9.5 : 10.5, fontWeight: 'bold' } }
+      ]
+    });
+  }
+  function setChannelMetric(type, btn) {
+    document.querySelectorAll('#channelMetricToggle .toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderChannel(type);
+  }
+  renderChannel('outlet');
+
+  // 6. Order Structure by SKU count (1 SKU vs 2+ SKUs)
+  const chartDrop = echarts.init(document.getElementById('chartChannelDrop'));
+  chartDrop.setOption({
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+    legend: { data: ['1 SKU', '2 SKUs', '3 SKUs', '4+ SKUs'], bottom: 0, textStyle: { fontSize: 11 } },
+    grid: { left: 48, right: 20, top: 24, bottom: 48 },
+    xAxis: { type: 'category', data: ['T07/26', 'T08/26', 'T09/26', 'T10/26', 'T11/26'] },
+    yAxis: { type: 'value', name: 'Số đơn hàng', splitLine: { lineStyle: { type: 'dashed' } } },
+    series: [
+      { name: '1 SKU', type: 'bar', stack: 'ord', barWidth: 34, data: [30760, 33280, 36320, 40318, 41725], itemStyle: { color: '#e11d48' }, label: { show: true, position: 'inside', color: '#fff', fontSize: 10.5, formatter: p => (p.value/1000).toFixed(1)+'k' } },
+      { name: '2 SKUs', type: 'bar', stack: 'ord', data: [20168, 16858, 13053, 12878, 11783], itemStyle: { color: '#f97316' } },
+      { name: '3 SKUs', type: 'bar', stack: 'ord', data: [9169, 7935, 6041, 5424, 5160], itemStyle: { color: '#0284c7' } },
+      { name: '4+ SKUs', type: 'bar', stack: 'ord', data: [6153, 6763, 4116, 3861, 3465], itemStyle: { color: '#16a34a', borderRadius: [4,4,0,0] } }
+    ]
+  });
+
+  // 7. Inventory & Sell-in SKU/NPP Chart
+  const chartInvSku = echarts.init(document.getElementById('chartInvSku'));
+  const invData = {
+    stock: {
+      ambient: [32.5, 28.7, 26.5, 26.1, 26.7, 25.8],
+      frozen:  [27.6, 28.0, 27.3, 27.6, 28.7, 28.8],
+      chilled: [4.0,  3.8,  3.6,  3.8,  4.7,  4.7]
+    },
+    sellin: {
+      ambient: [15.5, 13.7, 13.7, 12.6, 11.8, 11.0],
+      frozen:  [16.1, 15.8, 17.6, 16.8, 16.2, 15.5],
+      chilled: [2.4,  2.3,  2.3,  2.7,  3.8,  3.2]
+    }
+  };
+  function renderInvSku(type) {
+    const d = invData[type];
+    chartInvSku.setOption({
+      tooltip: { trigger: 'axis' },
+      legend: { data: ['Ambient', 'Frozen', 'Chilled'], bottom: 0 },
+      grid: { left: 42, right: 20, top: 24, bottom: 44 },
+      xAxis: { type: 'category', data: ['T06/26', 'T07/26', 'T08/26', 'T09/26', 'T10/26', 'T11/26'] },
+      yAxis: { type: 'value', name: 'SKU / NPP', splitLine: { lineStyle: { type: 'dashed' } } },
+      series: [
+        { name: 'Ambient', type: 'line', smooth: true, symbolSize: 8, data: d.ambient, itemStyle: { color: '#e11d48' }, lineStyle: { width: 3 }, label: { show: true, position: 'top', fontWeight: 'bold', color: '#e11d48' } },
+        { name: 'Frozen', type: 'line', smooth: true, symbolSize: 7, data: d.frozen, itemStyle: { color: '#0284c7' }, lineStyle: { width: 2.5 }, label: { show: true, position: 'bottom', color: '#0284c7' } },
+        { name: 'Chilled', type: 'line', smooth: true, symbolSize: 7, data: d.chilled, itemStyle: { color: '#16a34a' }, lineStyle: { width: 2.5 }, label: { show: true, position: 'top', color: '#16a34a' } }
+      ]
+    });
+  }
+  function setInvMetric(type, btn) {
+    document.querySelectorAll('#invMetricToggle .toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderInvSku(type);
+  }
+  renderInvSku('stock');
+
+  // 8. Noodle vs Snack (Sell-in & Stock)
+  const chartNoodleSnack = echarts.init(document.getElementById('chartNoodleSnack'));
+  chartNoodleSnack.setOption({
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+    legend: { data: ['Tồn kho Snack', 'Sell-in Snack', 'Tồn kho Mì', 'Sell-in Mì'], bottom: 0, textStyle: { fontSize: 11 } },
+    grid: { left: 42, right: 20, top: 24, bottom: 48 },
+    xAxis: { type: 'category', data: ['T06/26', 'T07/26', 'T08/26', 'T09/26', 'T10/26', 'T11/26'] },
+    yAxis: { type: 'value', name: 'Tỷ VNĐ', splitLine: { lineStyle: { type: 'dashed' } } },
+    series: [
+      { name: 'Tồn kho Snack', type: 'bar', data: [14.08, 9.13, 9.02, 8.79, 10.77, 10.35], itemStyle: { color: 'rgba(249, 115, 22, 0.75)' } },
+      { name: 'Sell-in Snack', type: 'line', smooth: true, data: [9.48, 8.30, 6.83, 6.74, 11.09, 5.60], itemStyle: { color: '#c2410c' }, lineStyle: { width: 2.5 } },
+      { name: 'Tồn kho Mì', type: 'bar', data: [1.48, 1.47, 1.84, 1.07, 1.29, 0.87], itemStyle: { color: 'rgba(225, 29, 72, 0.85)' }, label: { show: true, position: 'top', fontSize: 10, color: '#e11d48' } },
+      { name: 'Sell-in Mì', type: 'line', smooth: true, data: [2.58, 1.29, 1.53, 0.48, 0.86, 0.93], itemStyle: { color: '#881337' }, lineStyle: { width: 2.5, type: 'dashed' } }
+    ]
+  });
+
+  function showSkuTab(tab, btn) {
+    document.querySelectorAll('#skuListToggle .toggle-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-noodles').style.display = tab === 'noodles' ? 'block' : 'none';
+    document.getElementById('tab-seaweed').style.display = tab === 'seaweed' ? 'block' : 'none';
+  }
+
+  window.addEventListener('resize', () => {
+    chartTrend.resize();
+    chartStorage.resize();
+    chartProd.resize();
+    chartRegion.resize();
+    chartChannel.resize();
+    chartDrop.resize();
+    chartInvSku.resize();
+    chartNoodleSnack.resize();
+  });
+</script>
+</body>
+</html>
